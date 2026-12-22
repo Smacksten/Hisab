@@ -1,0 +1,56 @@
+# Hisab
+
+A simple billing, stock and dues app for a small photo studio and gift shop in Nepal.
+It is one HTML file (`index.html`). There is no server, no build step and no account.
+Everything you enter is stored in your own browser.
+
+## What it does
+
+- **Bills and estimates** with 13% VAT, discounts (Rs or %), partial payments, advance (pesgi) from bookings, bill edit and cancel, invoice view and WhatsApp sharing
+- **Dealer and customer rates** for every item, plus a photo rate for frames
+- **Stock with photos**
+  - Frame: frame no first, then size, type and colour
+  - Cushion, T-shirt and Mug: types, sizes, shapes and colours
+  - Plain items and services
+- **Purchases** with average cost, real profit in Reports, and what you owe suppliers
+- **Customer khata** (ledger) with old dues, and payment method (Cash, eSewa, Bank)
+- **Bookings calendar**, delivery tracking, day summary and a buy list for low stock
+- **Dates in AD and BS** (BS 2070 to 2090), with BS entry
+- **Backup and restore** to a file, Excel import and export of items, PIN lock
+
+## Run it
+
+Open `index.html` in a browser. That is all.
+
+### Host it on GitHub Pages (free)
+
+1. Push this folder to a GitHub repository.
+2. In the repository open **Settings > Pages**.
+3. Under **Build and deployment** choose **Deploy from a branch**, pick the `main` branch and the `/ (root)` folder, then **Save**.
+4. After a minute the app is at `https://<your-user-name>.github.io/<repository-name>/`.
+5. On a phone, open that link and use **Add to Home screen**.
+
+GitHub Pages is free for public repositories. Private repositories need a paid GitHub plan for Pages.
+
+## Your data
+
+- The data lives in the browser's `localStorage` on each device and for each web address. A phone and a computer do **not** share data automatically, and the data at `file://` is separate from the data on GitHub Pages.
+- Clearing the browser data deletes it. Use **Home > Backup & restore > Download backup** every week and keep the file safe, for example on Google Drive.
+- To move to a new device or address: **Download backup** on the old one, then **Restore from file** on the new one.
+- The repository contains **no business data**. Never commit a backup file if the repository is public.
+- The PIN lock keeps casual people out of the app. It is not encryption.
+
+## Moving from the Claude version
+
+If you used this app as a Claude artifact, open it there, tap **Download backup**, then open the GitHub Pages version and tap **Restore from file**. Cloud backup (Save to cloud and Load from cloud) only works inside Claude. This standalone version shows a short note instead and uses normal file downloads.
+
+## Items template
+
+`hisab-items-template.xlsx` is a starter list for **Items > Import items from Excel**. Fill in the yellow cells. Photos cannot be imported, add them in the app.
+
+## Notes for developers
+
+- Plain JavaScript, no framework. All screens are template strings in `index.html`.
+- External files: SheetJS from cdnjs (Excel import and export) and the Mukta font from Google Fonts.
+- Storage key: `hisab_en`.
+- The BS calendar table covers BS 2070 to 2090. Dates outside that range show AD only.
