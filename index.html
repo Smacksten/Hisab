@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B6B73">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hisab">
 <title>Hisab – Bills, Stock & Dues</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -330,7 +336,9 @@ async function clLoad(){
   S=d;S.shop=S.shop||{name:'My Photo Studio',pan:''};S.exp=S.exp||[];S.est=S.est||[];S.qseq=S.qseq||1;S.bk=S.bk||[];S.tpl=Object.assign(TPL0(),S.tpl);S.pur=S.pur||[];S.pseq=S.pseq||1;S.dp=S.dp||{};migrate();
   S.cloudv=meta.ver;S.cloudts=meta.ts;CL.conflict=false;save();CL.msg='Loaded from the cloud (saved '+new Date(meta.ts).toLocaleString()+')';
  }catch(e){CL.msg=clErr(e)}finally{CL.busy=false;draw()}}
-const cloudPanel=()=>!window.claude?`<h2>${ic('upload')} Cloud backup</h2><div class="panel"><p class="m" style="margin:0">Cloud backup works only inside Claude. In this version, use Download backup below and keep the file somewhere safe, such as Google Drive.</p></div>`:`<h2>${ic('upload')} Cloud backup</h2><div class="panel"><p class="m" style="margin-top:0">Keeps a private copy of all your data, with photos, in your Claude account. On another phone or computer, open this app signed in to the same Claude account and tap Load from cloud.</p><p class="m">${S.cloudts?'Last saved to the cloud: '+esc(new Date(S.cloudts).toLocaleString()):'Not saved to the cloud yet.'}</p>${CL.msg?`<p class="${/^(Saved|Loaded)/.test(CL.msg)?'ok':CL.busy?'m':'err'}">${esc(CL.msg)}</p>`:''}${CL.ask=='load'?`<p class="err">This replaces all the data on this device with the cloud copy.</p><div class="acts"><button class="p" data-a="clyes">Yes, load from cloud</button><button class="x" data-a="clno">No</button></div>`:CL.ask=='over'?`<p class="err">This replaces the cloud copy with the data on this device.</p><div class="acts"><button class="p" data-a="cloyes">Yes, overwrite the cloud</button><button class="x" data-a="clno">No</button></div>`:`<div class="acts"><button class="p" data-a="clsave" ${CL.busy?'disabled':''}>${ic('upload',16)}Save to cloud</button><button class="x" data-a="clask" ${CL.busy?'disabled':''}>${ic('download',16)}Load from cloud</button></div>${CL.conflict?`<div class="acts"><button class="x" data-a="cloask">Overwrite the cloud with this device</button></div>`:''}<div class="acts"><button class="x" data-a="clauto">Auto-save: ${S.cloudAuto?'On':'Off'}</button></div>`}</div>`;
+var installEv=null;
+const instBtn=()=>installEv?`<div class="acts"><button class="p" data-a="instapp">${ic('download',16)}Install the app on this phone</button></div>`:'<p class="m" style="margin-bottom:0">To install it: on an iPhone tap Share, then Add to Home Screen. On Android open the browser menu and tap Install app. Once installed it also opens without internet.</p>';
+const cloudPanel=()=>!window.claude?`<h2>${ic('upload')} Cloud backup</h2><div class="panel"><p class="m" style="margin:0">Cloud backup works only inside Claude. In this version, use Download backup below and keep the file somewhere safe, such as Google Drive.</p>${instBtn()}</div>`:`<h2>${ic('upload')} Cloud backup</h2><div class="panel"><p class="m" style="margin-top:0">Keeps a private copy of all your data, with photos, in your Claude account. On another phone or computer, open this app signed in to the same Claude account and tap Load from cloud.</p><p class="m">${S.cloudts?'Last saved to the cloud: '+esc(new Date(S.cloudts).toLocaleString()):'Not saved to the cloud yet.'}</p>${CL.msg?`<p class="${/^(Saved|Loaded)/.test(CL.msg)?'ok':CL.busy?'m':'err'}">${esc(CL.msg)}</p>`:''}${CL.ask=='load'?`<p class="err">This replaces all the data on this device with the cloud copy.</p><div class="acts"><button class="p" data-a="clyes">Yes, load from cloud</button><button class="x" data-a="clno">No</button></div>`:CL.ask=='over'?`<p class="err">This replaces the cloud copy with the data on this device.</p><div class="acts"><button class="p" data-a="cloyes">Yes, overwrite the cloud</button><button class="x" data-a="clno">No</button></div>`:`<div class="acts"><button class="p" data-a="clsave" ${CL.busy?'disabled':''}>${ic('upload',16)}Save to cloud</button><button class="x" data-a="clask" ${CL.busy?'disabled':''}>${ic('download',16)}Load from cloud</button></div>${CL.conflict?`<div class="acts"><button class="x" data-a="cloask">Overwrite the cloud with this device</button></div>`:''}<div class="acts"><button class="x" data-a="clauto">Auto-save: ${S.cloudAuto?'On':'Off'}</button></div>`}</div>`;
 const catCards=()=>`<div class="fg" style="margin:6px 0 4px">${Object.keys(CATS).map(k=>{const its=S.items.filter(x=>x.cat==k),tot=its.reduce((a,x)=>a+(x.stock||0),0);return `<button class="x" data-a="catopen" data-v="${k}" style="flex-direction:column;align-items:flex-start;padding:12px;min-height:76px"><b style="font-size:1.05rem;color:var(--ink)">${CATS[k]}</b><span class="m">${its.length?tot+' in stock':'Set up'}</span></button>`}).join('')}</div>`;
 const catSel=(l,k,all)=>{const ci=cinfo(l.c,l.s),it=ci.ok?S.items.find(x=>x.cat==l.c&&x.name==ci.item):null;
  return `<div class="fg" style="margin:-2px 0 8px">${ci.ch.map(([g,n,o])=>`<select data-b="cs" data-k="${k}" data-g="${g}" aria-label="${n}"><option value="">${n}</option>${o.map(v=>`<option ${l.s[g]==v?'selected':''}>${esc(v)}</option>`).join('')}</select>`).join('')}${ci.ok&&it&&!ci.single?`<select data-b="cr" data-k="${k}" aria-label="${ci.rl}"><option value="">${ci.rl}</option>${ci.rows.map(r=>{const q=it.vars[ci.key(r)]||0;return q>0||all||l.v==ci.key(r)?`<option value="${esc(r)}" ${l.v==ci.key(r)?'selected':''}>${esc(r)} (${q} in stock)</option>`:''}).join('')}</select>`:''}${ci.single&&it?`<span class="m">${it.vars[ci.key('Qty')]||0} in stock${it.pprice?', photo '+fmt(it.pprice):''}</span>${l.c=='frame'&&it.pprice>0&&!all?`<label class="ck" style="grid-column:1/-1"><input type="checkbox" data-b="ph" data-k="${k}" ${l.ph?'checked':''}>Add photo (+${fmt(prate(it,party(draft.partyId)))})</label>`:''}`:''}${l.v&&l.c=='frame'?dth('frame',l.v.split(' | ')[0]):l.v&&l.c=='cushion'?dth('cushion',l.v):l.v&&l.c=='mug'?dth('mug',l.v=='Qty'?l.s.type:l.v):''}</div>`};
@@ -441,6 +449,7 @@ document.addEventListener('click',e=>{
  else if(a=='clyes'){clLoad();return;}
  else if(a=='cloyes'){clSave(true);return;}
  else if(a=='clauto'){S.cloudAuto=!S.cloudAuto;save();if(S.cloudAuto)clSchedule();}
+ else if(a=='instapp'){if(installEv){installEv.prompt();installEv=null;}}
  else if(a=='unlock'){tryUnlock();return;}
  else if(a=='pinforgot'){rsm='x';}
  else if(a=='pinno'){rsm=null;}
@@ -555,6 +564,9 @@ document.addEventListener('change',e=>{
  else if(b=='cost')draft.lines[k].cost=t.value;
  draw();
 });
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;draw()});
+window.addEventListener('appinstalled',()=>{installEv=null;draw()});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 draw();
 </script>
 </body>
