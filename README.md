@@ -8,6 +8,7 @@ Everything you enter is stored in your own browser.
 
 - **Bills and estimates** with 13% VAT, discounts (Rs or %), partial payments, advance (pesgi) from bookings, bill edit and cancel, invoice view and WhatsApp sharing
 - **Dealer and customer rates** for every item, plus a photo rate for frames
+- **Banner Flex and Photo Flex priced per sq.ft:** pick the item in the bill, enter height, length (in feet), the rate per sq.ft and the number of pieces. Amount = height × length × pieces × rate
 - **Stock with photos**
   - Frame: frame no first, then size, type and colour
   - Cushion, T-shirt and Mug: types, sizes, shapes and colours
